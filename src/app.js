@@ -10,7 +10,7 @@ const aiRoutes = require("./routes/ai.routes");
 const interviewRoutes = require("./routes/interview.routes");
 
 app.use(express.json());
-app.use(cors({ origin: "http://localhost:5173", credentials: true })); // Frontend URL allow karo
+app.use(cors({ origin: "*", credentials: true })); // Allow all origins
 app.use(cookieParser());
 
 const userRoutes = require("./routes/user.routes");
