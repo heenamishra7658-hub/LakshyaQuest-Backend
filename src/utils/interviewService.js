@@ -9,20 +9,26 @@ const generateInterviewQuestions = async (
   try {
     const techStackList = techStacks.join(", ");
 
-    const prompt = `Generate ${numberOfQuestions} technical interview only verbal questions for a ${jobSpeciality} position with expertise in: ${techStackList}.
+    const prompt = `You are a senior technical expert. Generate ${numberOfQuestions} technical interview questions for a ${jobSpeciality} position. Tech stack: ${techStackList}.
 
-Format the response as a JSON array with the following structure:
+CRITICAL: For each idealAnswer:
+- Only include VERIFIED, ACCURATE information
+- Avoid speculation or hallucinated details
+- Focus on core concepts, proven best practices, and standard implementations
+- Include specific technical terminology but keep it factual
+- If unsure about something, mention it with "typically" or "generally"
+- 2-3 sentences with accurate technical details
+
+Return ONLY this JSON (no markdown, no explanation):
 [
   {
     "id": "q1",
-    "question": "Question text here?",
+    "question": "Question here?",
     "difficulty": "Easy|Medium|Hard",
     "expectedKeywords": ["keyword1", "keyword2"],
-    "idealAnswer": "Brief ideal answer"
+    "idealAnswer": "Accurate, verified answer based on industry standards and documentation."
   }
-]
-
-Make sure the questions are realistic, challenging but fair, and relevant to the role and technologies mentioned. Return ONLY the JSON array without any additional text, code blocks, or markdown formatting.`;
+]`;
 
     const response = await generateAIResponse(prompt);
 
@@ -46,14 +52,21 @@ Make sure the questions are realistic, challenging but fair, and relevant to the
     }
 
     // Parse the JSON response
-    const questionsData = JSON.parse(jsonString);
+    let questionsData;
+    try {
+      questionsData = JSON.parse(jsonString);
+    } catch (parseError) {
+      console.error("JSON Parse Error:", parseError);
+      console.error("Attempted to parse:", jsonString.substring(0, 500));
+      throw new Error("Failed to parse AI response as JSON");
+    }
 
     return questionsData.map((q, index) => ({
       questionId: `q${index + 1}`,
-      questionText: q.question,
+      questionText: q.question || "Question not available",
       difficulty: q.difficulty || "Medium",
       expectedKeywords: q.expectedKeywords || [],
-      idealAnswer: q.idealAnswer || "",
+      idealAnswer: q.idealAnswer || "To be determined during evaluation",
     }));
   } catch (error) {
     console.error("Error generating interview questions:", error);
@@ -69,31 +82,30 @@ const analyzeAnswer = async (
   jobSpeciality,
 ) => {
   try {
-    const prompt = `You are an expert technical interviewer evaluating a candidate's answer for a ${jobSpeciality} position.
+    const prompt = `You are an expert technical interviewer for a ${jobSpeciality} position.
 
 Question: "${question}"
 
 Candidate's Answer: "${userAnswer}"
 
-Expected Keywords/Topics: ${expectedKeywords && expectedKeywords.length > 0 ? expectedKeywords.join(", ") : "N/A"}
+CRITICAL INSTRUCTIONS FOR ACCURACY:
+- Base correctness ONLY on industry standards, documentation, and proven best practices
+- Do NOT hallucinate or invent details
+- If the candidate mentions incorrect concepts, clearly identify what's wrong
+- Score 0-10: 9-10 (excellent, covers all key points), 7-8 (good, minor gaps), 5-6 (partial understanding), 0-4 (poor or incorrect)
+- correctAnswer should be what a SENIOR developer would say - factual and verifiable
+- Do NOT make up technical details that aren't part of standard knowledge
 
-Please analyze the answer and provide:
-1. A score from 0-10
-2. Whether the answer is correct (true/false)
-3. Detailed feedback on what was good and what could be improved
-4. Specific suggestions for improvement
-
-Format your response as JSON:
+Respond with ONLY this JSON (no markdown):
 {
-  "score": <number 0-10>,
-  "isCorrect": <boolean>,
-  "feedback": "Detailed feedback text",
-  "strengths": ["strength1", "strength2"],
-  "areasForImprovement": ["area1", "area2"],
-  "suggestions": "Specific suggestions for improvement"
-}
-
-Return ONLY the JSON without any additional text, code blocks, or markdown formatting.`;
+  "score": <0-10>,
+  "isCorrect": <true if mostly correct, false if has major errors>,
+  "correctAnswer": "What the correct/ideal answer should be based on proven standards",
+  "feedback": "Specific feedback on their answer quality",
+  "strengths": ["what they did well"],
+  "areasForImprovement": ["specific areas to improve"],
+  "suggestions": "How to improve their answer"
+}`;
 
     const response = await generateAIResponse(prompt);
 
@@ -121,6 +133,7 @@ Return ONLY the JSON without any additional text, code blocks, or markdown forma
     return {
       score: Math.min(10, Math.max(0, analysis.score || 0)),
       isCorrect: analysis.isCorrect || false,
+      correctAnswer: analysis.correctAnswer || "",
       feedback: analysis.feedback || "Unable to analyze",
       strengths: Array.isArray(analysis.strengths) ? analysis.strengths : [],
       areasForImprovement: Array.isArray(analysis.areasForImprovement)
@@ -133,6 +146,7 @@ Return ONLY the JSON without any additional text, code blocks, or markdown forma
     return {
       score: 5,
       isCorrect: false,
+      correctAnswer: "Unable to determine the correct answer",
       feedback: "Unable to analyze the answer. Please try again.",
       strengths: [],
       areasForImprovement: [],

@@ -31,6 +31,7 @@ const InterviewSchema = new mongoose.Schema(
           enum: ["Easy", "Medium", "Hard"],
           default: "Medium",
         },
+        idealAnswer: String, // The correct/ideal answer to this question
         createdAt: {
           type: Date,
           default: Date.now,
@@ -45,7 +46,11 @@ const InterviewSchema = new mongoose.Schema(
         audioUrl: String, // Optional: URL to stored audio
         isCorrect: Boolean,
         feedback: String,
+        correctAnswer: String, // Expected/correct answer
         score: Number, // Score out of 10 for this answer
+        strengths: [String], // What the user did well
+        areasForImprovement: [String], // Areas to improve
+        suggestions: String, // Specific suggestions
         analyzedAt: {
           type: Date,
           default: Date.now,

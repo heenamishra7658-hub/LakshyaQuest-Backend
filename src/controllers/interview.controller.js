@@ -11,15 +11,6 @@ exports.startInterview = async (req, res) => {
     const { jobSpeciality, techStacks, numberOfQuestions } = req.body;
     const userId = req.user?.id;
 
-    console.log("Starting interview with:", {
-      jobSpeciality,
-      techStacks,
-      numberOfQuestions,
-      userId,
-      hasAuth: !!req.auth,
-      reqUser: req.user,
-    });
-
     // Validate input
     if (!jobSpeciality || !techStacks || !numberOfQuestions) {
       return res.status(400).json({
@@ -60,6 +51,7 @@ exports.startInterview = async (req, res) => {
         questionId: q.questionId,
         questionText: q.questionText,
         difficulty: q.difficulty,
+        idealAnswer: q.idealAnswer,
       })),
       status: "In Progress",
     });
@@ -164,7 +156,11 @@ exports.submitAnswer = async (req, res) => {
       interview.jobSpeciality,
     );
 
-    // Create answer object WITH analysis
+    // Get correct answer - use idealAnswer from question, or use AI-generated one as fallback
+    let correctAnswerText =
+      question.idealAnswer || analysis.correctAnswer || "";
+
+    // Create answer object WITH analysis and ideal answer from question
     const answerObj = {
       questionId,
       questionText: questionText || question.questionText,
@@ -172,6 +168,7 @@ exports.submitAnswer = async (req, res) => {
       isCorrect: analysis.isCorrect,
       feedback: analysis.feedback,
       score: analysis.score,
+      correctAnswer: correctAnswerText,
       strengths: analysis.strengths,
       areasForImprovement: analysis.areasForImprovement,
       suggestions: analysis.suggestions,

@@ -5,9 +5,7 @@ const axios = require("axios");
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-// ==========================================
-// STANDARD RESPONSES (No Streaming)
-// ==========================================
+
 
 const askGroq = async (prompt) => {
   const res = await groq.chat.completions.create({
