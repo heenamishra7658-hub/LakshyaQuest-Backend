@@ -1,34 +1,35 @@
 // ai.controller.js
-const { generateAIResponse } = require("../utils/aiService");
+const { generateAIResponse } = require("../utils/aiServiceEnhanced");
 
 const chatTutor = async (req, res) => {
-  try {
-    const { message, conversationHistory } = req.body;
+  try {
+    const { message, conversationHistory } = req.body;
+    const userId = req.user?.id; // Get userId from auth middleware
 
-    if (!message || message.trim() === "") {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a message",
-      });
-    }
+    if (!message || message.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a message",
+      });
+    }
 
-    // Build context from conversation history (Limited to last 6 messages to stay focused)
-    let conversationContext = "";
-    if (
-      conversationHistory &&
-      Array.isArray(conversationHistory) &&
-      conversationHistory.length > 0
-    ) {
-      const recentHistory = conversationHistory.slice(-6);
-      conversationContext = recentHistory
-        .map(
-          (msg) => `${msg.role === "user" ? "User" : "Tutor"}: ${msg.content}`,
-        )
-        .join("\n");
-    }
+    // Build context from conversation history (Limited to last 6 messages to stay focused)
+    let conversationContext = "";
+    if (
+      conversationHistory &&
+      Array.isArray(conversationHistory) &&
+      conversationHistory.length > 0
+    ) {
+      const recentHistory = conversationHistory.slice(-6);
+      conversationContext = recentHistory
+        .map(
+          (msg) => `${msg.role === "user" ? "User" : "Tutor"}: ${msg.content}`,
+        )
+        .join("\n");
+    }
 
-    // Prompt without markdown formatting
-    const tutorPrompt = `You are a highly knowledgeable, friendly, and expert AI tutor. Your primary goal is to make learning easy, precise, and engaging for the user.
+    // Prompt without markdown formatting
+    const tutorPrompt = `You are a highly knowledgeable, friendly, and expert AI tutor. Your primary goal is to make learning easy, precise, and engaging for the user.
 
 STRICT GUIDELINES YOU MUST FOLLOW:
 1. BE PRECISE AND CONCISE: Answer directly. Do not write long, textbook-style essays.
@@ -45,28 +46,27 @@ ${message}
 
 Provide your expert response below:`;
 
- // Get AI response
-    const response = await generateAIResponse(tutorPrompt);
+    // Get AI response with userId for user's API keys
+    const response = await generateAIResponse(tutorPrompt, userId);
 
-    // Send response as JSON
-    res.status(200).json({
-      success: true,
-      message: "Response generated successfully",
-      data: {
-        response: response,
-      },
-    });
-  } catch (error) {
-    console.error("Chat tutor error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to generate response",
-       error: error.message,
-    });
-  }
+    // Send response as JSON
+    res.status(200).json({
+      success: true,
+      message: "Response generated successfully",
+      data: {
+        response: response,
+      },
+    });
+  } catch (error) {
+    console.error("Chat tutor error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to generate response",
+      error: error.message,
+    });
+  }
 };
 
-
 module.exports = {
-  chatTutor,
+  chatTutor,
 };

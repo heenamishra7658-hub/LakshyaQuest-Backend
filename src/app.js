@@ -8,6 +8,7 @@ const studyPlanRoutes = require("./routes/studyPlan.routes");
 const syllabusRoutes = require("./routes/syllabus.routes");
 const aiRoutes = require("./routes/ai.routes");
 const interviewRoutes = require("./routes/interview.routes");
+const settingsRoutes = require("./routes/settings.routes");
 
 app.use(express.json());
 app.use(cors({ origin: "*", credentials: true })); // Allow all origins
@@ -27,4 +28,6 @@ app.use("/api/syllabus", syllabusRoutes);
 //ai route
 app.use("/api/ai", aiRoutes); //interview route
 app.use("/api/interview", interviewRoutes);
+//settings route
+app.use("/api/settings", settingsRoutes);
 module.exports = app;

@@ -1,10 +1,11 @@
-const { generateAIResponse } = require("./aiService");
+const { generateAIResponse } = require("./aiServiceEnhanced");
 
 // Generate interview questions based on job speciality, tech stacks, and difficulty
 const generateInterviewQuestions = async (
   jobSpeciality,
   techStacks,
   numberOfQuestions,
+  userId = null,
 ) => {
   try {
     const techStackList = techStacks.join(", ");
@@ -30,7 +31,7 @@ Return ONLY this JSON (no markdown, no explanation):
   }
 ]`;
 
-    const response = await generateAIResponse(prompt);
+    const response = await generateAIResponse(prompt, userId);
 
     // Extract JSON from response - remove markdown formatting if present
     let jsonString = response.trim();
@@ -80,6 +81,7 @@ const analyzeAnswer = async (
   userAnswer,
   expectedKeywords,
   jobSpeciality,
+  userId = null,
 ) => {
   try {
     const prompt = `You are an expert technical interviewer for a ${jobSpeciality} position.
@@ -107,7 +109,7 @@ Respond with ONLY this JSON (no markdown):
   "suggestions": "How to improve their answer"
 }`;
 
-    const response = await generateAIResponse(prompt);
+    const response = await generateAIResponse(prompt, userId);
 
     // Extract JSON from response - remove markdown formatting if present
     let jsonString = response.trim();
@@ -156,7 +158,12 @@ Respond with ONLY this JSON (no markdown):
 };
 
 // Calculate overall score and generate comprehensive feedback
-const generateOverallFeedback = async (jobSpeciality, answers, techStacks) => {
+const generateOverallFeedback = async (
+  jobSpeciality,
+  answers,
+  techStacks,
+  userId = null,
+) => {
   try {
     const averageScore =
       answers.reduce((sum, a) => sum + a.score, 0) / answers.length;
@@ -202,7 +209,7 @@ Format as JSON:
 
 Return ONLY the JSON without any additional text, code blocks, or markdown formatting.`;
 
-    const response = await generateAIResponse(prompt);
+    const response = await generateAIResponse(prompt, userId);
 
     // Extract JSON from response - remove markdown formatting if present
     let jsonString = response.trim();
